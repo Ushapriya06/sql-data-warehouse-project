@@ -1,281 +1,283 @@
-🚀 SQL Data Warehouse Project
+# Data Warehouse and Analytics Project
 
-"SQL Server" (https://img.shields.io/badge/SQL_Server-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)
-"T-SQL" (https://img.shields.io/badge/T--SQL-4479A1?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)
-"Git" (https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
-"GitHub" (https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
+[![SQL Server](https://img.shields.io/badge/SQL_Server-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)](#)
+[![T-SQL](https://img.shields.io/badge/T--SQL-4479A1?style=for-the-badge)](#)
+[![Medallion](https://img.shields.io/badge/Architecture-Medallion-F5B301?style=for-the-badge)](#)
+[![License](https://img.shields.io/badge/License-MIT-2EA043?style=for-the-badge)](LICENSE)
 
-Welcome to my SQL Data Warehouse Project repository! This project demonstrates the development of a modern data warehouse using Microsoft SQL Server.
+A modern data warehouse built in **SQL Server** that consolidates raw sales data from two source systems, a **CRM** and an **ERP**, into one clean, analytics-ready star schema using the **Medallion Architecture** (Bronze → Silver → Gold).
 
-The project integrates sales data from two source systems, CRM and ERP, and transforms raw data into clean, structured, and business-ready information using the Medallion Architecture (Bronze, Silver, and Gold).
-
-The goal is to build a centralized data warehouse that supports analytical reporting and business decision-making.
+⭐ If you find this project useful, consider starring the repository.
 
 ---
 
-📂 Repository Structure
+## 📂 Repository Structure
 
+```
 sql-data-warehouse-project/
-│
-├── datasets/
-│   ├── source_crm/
-│   │   ├── cust_info.csv
-│   │   ├── prd_info.csv
-│   │   └── sales_details.csv
-│   │
-│   └── source_erp/
-│       ├── CUST_AZ12.csv
-│       ├── LOC_A101.csv
-│       └── PX_CAT_G1V2.csv
-│
-├── docs/
+├── datasets/               source CSV files
+│   ├── source_crm/         files from the CRM system
+│   └── source_erp/         files from the ERP system
+├── docs/                   documentation and diagrams
 │   ├── data_architecture.jpeg
-│   ├── data_flow.jpeg
-│   ├── data_model.jpeg
-│   ├── ETL_methods.jpeg
-│   ├── data_catalog.md
 │   ├── data_layers.pdf
+│   ├── ETL_methods.jpeg
+│   ├── data_flow.jpeg
+│   ├── data_integration.jpeg
+│   ├── data_model.jpeg     star schema
+│   ├── data_catalog.md     gold layer column-level documentation
 │   ├── naming_conventions.md
 │   └── requirements.md
-│
 ├── scripts/
+│   ├── init_database.sql   creates the database and schemas (run first)
 │   ├── bronze/
+│   │   ├── ddl_bronze.sql
 │   │   └── proc_load_bronze.sql
-│   │
 │   ├── silver/
 │   │   ├── ddl_silver.sql
 │   │   └── proc_load_silver.sql
-│   │
 │   └── gold/
 │       └── ddl_gold.sql
-│
 ├── tests/
 │   ├── quality_checks_silver.sql
 │   └── quality_checks_gold.sql
-│
+├── .gitignore
+├── LICENSE
 └── README.md
+```
 
 ---
 
-🏗️ Data Architecture
+## 🏗️ Data Architecture
 
-The data warehouse follows the Medallion Architecture, which consists of three layers:
+The project follows the **Medallion Architecture**:
 
-"Data Architecture" (docs/data_architecture.jpeg)
+![Data Architecture](docs/data_architecture.jpeg)
 
-Bronze Layer
+| Layer | Purpose | Load Method |
+|:--|:--|:--|
+| **Bronze** | Raw data stored as-is from the source CSV files | `BULK INSERT` (truncate and load) |
+| **Silver** | Cleansed, standardized and normalized data | Stored procedure (truncate and insert) |
+| **Gold** | Business-ready star schema for reporting and analytics | Views |
 
-- Stores raw data from CRM and ERP source systems.
-- Loads CSV files into SQL Server using BULK INSERT.
-- Preserves the original source data.
-
-Silver Layer
-
-- Cleans and standardizes the raw data.
-- Handles missing values and duplicate records.
-- Performs data type conversions.
-- Applies data quality checks and business transformation rules.
-
-Gold Layer
-
-- Stores business-ready analytical views.
-- Integrates customer, product, and sales information.
-- Provides data for reporting and analysis.
-- Implements a Star Schema-style dimensional model.
+Layer details: [docs/data_layers.pdf](docs/data_layers.pdf)
 
 ---
 
-📊 Project Overview
+## 📖 Project Overview
 
-Objective
+1. **Architecture:** designed a three-layer data warehouse.
+2. **ETL pipelines:** extracted, transformed and loaded data from the CRM and ERP sources through every layer.
+3. **Data modeling:** built fact and dimension tables in a star schema.
+4. **Analytics:** wrote SQL queries to answer business questions.
 
-The main objective of this project is to develop a modern SQL Server data warehouse that consolidates sales information from multiple source systems into a unified structure for analytical reporting.
+### ETL Methods
 
-Data Sources
+![ETL Methods](docs/ETL_methods.jpeg)
 
-The project uses six CSV files from two source systems.
+### Data Flow
 
-CRM System
+![Data Flow](docs/data_flow.jpeg)
 
-File| Description
-"cust_info.csv"| Customer information
-"prd_info.csv"| Product information
-"sales_details.csv"| Sales transaction details
+### Data Integration
 
-ERP System
-
-File| Description
-"CUST_AZ12.csv"| Customer demographic information
-"LOC_A101.csv"| Customer location information
-"PX_CAT_G1V2.csv"| Product category information
-
-ETL Process
-
-The project follows an Extract, Transform, and Load process.
-
-1. Extract: Load CRM and ERP CSV files into the Bronze layer.
-2. Transform: Clean, standardize, and integrate data in the Silver layer.
-3. Load: Create analytical views in the Gold layer.
-
-Data Modeling
-
-The Gold layer contains three analytical views:
-
-View| Description
-"gold.dim_customers"| Combines customer information from CRM and ERP
-"gold.dim_products"| Combines product details and category information
-"gold.fact_sales"| Contains sales transactions connected to customers and products
-
-The model follows a Star Schema-style design, with a central fact view connected to customer and product dimension views.
-
-"Data Model" (docs/data_model.jpeg)
-
-Data Flow
-
-The following diagram illustrates how data moves through the warehouse layers.
-
-"Data Flow" (docs/data_flow.jpeg)
-
-ETL Methods
-
-The project uses SQL Server stored procedures and BULK INSERT for data ingestion and transformation.
-
-"ETL Methods" (docs/ETL_methods.jpeg)
+![Data Integration](docs/data_integration.jpeg)
 
 ---
 
-🛠️ Important Links & Tools
+## 🚀 Project Requirements
 
-Resource| Link
-GitHub Repository| "SQL Data Warehouse Project" (https://github.com/Ushapriya06/sql-data-warehouse-project)
-Microsoft SQL Server| "Download SQL Server" (https://www.microsoft.com/en-us/sql-server/sql-server-downloads)
-SQL Server Management Studio| "Download SSMS" (https://learn.microsoft.com/en-us/ssms/install/install)
-Git| "Download Git" (https://git-scm.com/)
-GitHub| "Visit GitHub" (https://github.com/)
+### Data Engineering: Building the Data Warehouse
+
+**Objective:** Develop a modern data warehouse in SQL Server to consolidate sales data and support analytical reporting and decision-making.
+
+- **Data Sources:** two systems (ERP and CRM), provided as CSV files
+- **Data Quality:** cleanse and resolve data quality issues before analysis
+- **Integration:** combine both sources into a single, user-friendly data model
+- **Scope:** latest dataset only; no historization required
+- **Documentation:** clear documentation of the data model for business and analytics teams
+
+### Data Analysis: BI, Analytics and Reporting
+
+**Objective:** Develop SQL-based analytics to deliver insights into:
+
+- **Customer behavior**
+- **Product performance**
+- **Sales trends**
+
+Full details: [docs/requirements.md](docs/requirements.md)
 
 ---
 
-📋 Requirements
+## 🧹 Data Cleansing Highlights (Silver Layer)
 
-To work with this project, you need:
+- Removed duplicate records using `ROW_NUMBER()`
+- Trimmed unwanted spaces in string columns
+- Standardized coded values (e.g. gender `M/F` → `Male/Female`, marital status, country codes)
+- Handled `NULL` and invalid values, and derived missing columns
+- Fixed invalid dates and converted integer dates to `DATE`
+- Recalculated sales, price and quantity where values were inconsistent
+- Derived end dates for product history using `LEAD()`
 
-- Microsoft SQL Server
-- SQL Server Management Studio (SSMS)
+---
+
+## ⭐ Gold Layer: Star Schema
+
+![Data Model](docs/data_model.jpeg)
+
+| Object | Type | Description |
+|:--|:--|:--|
+| `gold.dim_customers` | Dimension | Customer details merged from CRM and ERP |
+| `gold.dim_products` | Dimension | Product details with category information |
+| `gold.fact_sales` | Fact | Sales transactions linked to both dimensions via surrogate keys |
+
+Column definitions: [docs/data_catalog.md](docs/data_catalog.md)
+Naming rules: [docs/naming_conventions.md](docs/naming_conventions.md)
+
+---
+
+## ✅ Data Quality Checks
+
+Located in `tests/`:
+
+- `quality_checks_silver.sql`: duplicates, nulls, unwanted spaces, invalid dates, standardization and consistency
+- `quality_checks_gold.sql`: surrogate key uniqueness and referential integrity between the fact and dimension tables
+
+---
+
+## ⚙️ Getting Started
+
+### Prerequisites
+
+- SQL Server (Express or Developer edition)
+- SQL Server Management Studio (SSMS) or Azure Data Studio
 - Git
-- Basic knowledge of SQL
-- Basic understanding of databases and ETL concepts
 
-Getting Started
+### Setup
 
-1. Clone the repository
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Ushapriya06/sql-data-warehouse-project.git
+   ```
+2. Update the CSV file paths in `scripts/bronze/proc_load_bronze.sql` to point to your local `datasets` folder.
+3. Run the scripts **in this order**:
 
-git clone https://github.com/Ushapriya06/sql-data-warehouse-project.git
+```sql
+-- 1. Create database and schemas
+scripts/init_database.sql
 
-2. Open SQL Server Management Studio
+-- 2. Bronze layer
+scripts/bronze/ddl_bronze.sql
+scripts/bronze/proc_load_bronze.sql
+EXEC bronze.load_bronze;
 
-Connect to your SQL Server instance.
+-- 3. Silver layer
+scripts/silver/ddl_silver.sql
+scripts/silver/proc_load_silver.sql
+EXEC silver.load_silver;
 
-3. Review the project scripts
+-- 4. Gold layer
+scripts/gold/ddl_gold.sql
 
-Explore the "scripts/" directory and review the Bronze, Silver, and Gold SQL scripts.
-
-4. Configure the data paths
-
-Update the CSV file paths in the Bronze loading procedure according to your local project directory.
-
-5. Execute the ETL process
-
-Run the required database setup and loading scripts in the correct order: Bronze, Silver, and Gold.
-
-6. Perform data quality checks
-
-Execute the SQL scripts available in the "tests/" directory to validate the transformed data.
-
----
-
-🧪 Data Quality Checks
-
-Data quality is an important part of this project.
-
-The following checks are implemented:
-
-- Null value validation.
-- Duplicate record detection.
-- Primary key uniqueness.
-- Data standardization.
-- Invalid and negative product cost checks.
-- Product date validation.
-- Sales date validation.
-- Referential integrity between fact and dimension views.
-
-Test scripts:
-
-- "quality_checks_silver.sql"
-- "quality_checks_gold.sql"
+-- 5. Validate
+tests/quality_checks_silver.sql
+tests/quality_checks_gold.sql
+```
 
 ---
 
-📚 Additional Documentation
+<details>
+<summary><b>📋 Script Reference</b>: what each file does</summary>
 
-Detailed project documentation is available in the "docs/" folder.
+| Layer | File | Purpose |
+|:--|:--|:--|
+| Setup | `init_database.sql` | Creates the `DataWarehouse` database and `bronze`, `silver`, `gold` schemas |
+| Bronze | `ddl_bronze.sql` | Creates raw tables for the source files |
+| Bronze | `proc_load_bronze.sql` | Stored procedure that bulk loads CSVs and logs load duration |
+| Silver | `ddl_silver.sql` | Creates cleansed tables with audit column `dwh_create_date` |
+| Silver | `proc_load_silver.sql` | Stored procedure that transforms and loads data from bronze |
+| Gold | `ddl_gold.sql` | Creates dimension and fact views |
+| Tests | `quality_checks_silver.sql` | Silver layer validation queries |
+| Tests | `quality_checks_gold.sql` | Gold layer validation queries |
 
-- "Data Catalog" (docs/data_catalog.md)
-- "Data Layers" (docs/data_layers.pdf)
-- "Naming Conventions" (docs/naming_conventions.md)
-- "Project Requirements" (docs/requirements.md)
-
----
-
-🎯 What I Learned
-
-Through this project, I gained practical experience in:
-
-- SQL querying and data manipulation.
-- Microsoft SQL Server.
-- ETL processes.
-- Medallion Architecture.
-- Data cleaning and transformation.
-- Data integration from multiple source systems.
-- Dimensional data modeling.
-- Data quality testing.
-- Git and GitHub project management.
+</details>
 
 ---
 
-🙌 Acknowledgment
+## 📊 Sample Analytics
 
-I would like to acknowledge Data with Baraa for the learning inspiration and guidance that helped me understand data warehousing concepts and work on this project.
+```sql
+-- Top 5 products by revenue
+SELECT TOP 5
+    p.product_name,
+    SUM(f.sales_amount) AS total_revenue
+FROM gold.fact_sales f
+LEFT JOIN gold.dim_products p ON p.product_key = f.product_key
+GROUP BY p.product_name
+ORDER BY total_revenue DESC;
 
----
-
-👩‍💻 About Me
-
-Hi, I'm G Ushapriya, an Engineering graduate from Hyderabad, India, aspiring to become a Data Analyst.
-
-I'm passionate about data analysis, finding meaningful insights, and solving problems using data.
-
-Currently, I'm strengthening my skills in:
-
-- SQL
-- Python
-- Microsoft Excel
-- Power BI
-- Exploratory Data Analysis
-- Data Cleaning and Transformation
-- Data Visualization
-- Statistical Analysis
-
-My goal is to build a career as a Data Analyst and turn raw data into meaningful business insights.
-
----
-
-🔗 Connect With Me
-
-- GitHub: "Ushapriya06" (https://github.com/Ushapriya06)
-- LinkedIn: "G Ushapriya" (https://www.linkedin.com/in/usha-priya-3830072a9/)
+-- Monthly sales trend
+SELECT
+    YEAR(order_date)  AS order_year,
+    MONTH(order_date) AS order_month,
+    SUM(sales_amount) AS total_sales,
+    COUNT(DISTINCT customer_key) AS total_customers
+FROM gold.fact_sales
+WHERE order_date IS NOT NULL
+GROUP BY YEAR(order_date), MONTH(order_date)
+ORDER BY order_year, order_month;
+```
 
 ---
 
-📄 License
+## 💡 Skills Demonstrated
 
-This project is intended for educational and portfolio purposes.
+- Data warehousing and Medallion Architecture
+- ETL pipeline design with T-SQL stored procedures
+- Data cleansing, standardization and integration
+- Dimensional modeling (star schema, surrogate keys)
+- Data quality testing
+- Technical documentation (data catalog, naming conventions, architecture diagrams)
+
+---
+
+## 🔮 Future Improvements
+
+- Incremental loading instead of full refresh
+- Orchestration with Airflow or SQL Server Agent
+- BI dashboard in Power BI or Tableau on top of the gold layer
+- Automated CI checks for data quality tests
+
+---
+
+## 🌟 About Me
+
+Hi, I'm **G Ushapriya** 👋, an Engineering graduate from **Hyderabad, India**, aspiring to become a **Data Analyst**.
+
+I'm passionate about data analysis, uncovering meaningful insights, and solving real problems with data. This project is part of my journey to turn raw data into clean, reliable, decision-ready information.
+
+### 🛠️ Skills I'm Building
+
+| Area | Focus |
+|:--|:--|
+| **Databases** | SQL, data warehousing, ETL |
+| **Programming** | Python |
+| **Analysis** | Exploratory Data Analysis, Statistical Analysis |
+| **Data Prep** | Data Cleaning and Transformation |
+| **Tools & Visualization** | Microsoft Excel, Power BI, Data Visualization |
+
+### 🎯 My Goal
+
+To build a career as a Data Analyst and turn raw data into meaningful business insights.
+
+### 📫 Connect With Me
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](<linkedin.com/in/g-ushapriya-3830072a9>)
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Ushapriya06)
+[![Email](https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:<ushapriya006@gmail.com>)
+
+---
+
+## 🛡️ License
+
+This project is licensed under the [MIT License](LICENSE).
